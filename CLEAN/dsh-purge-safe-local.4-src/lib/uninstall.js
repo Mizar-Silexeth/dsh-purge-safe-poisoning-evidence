@@ -4,7 +4,7 @@ import path from "node:path";
 import * as core from "./core.js";
 import * as hostctl from "./host.js";
 import * as rules from "./rules.js";
-import * as updater from "./update.js";
+// [local-strip 六轮] update.js 已摘；pluginRoot 就地实现
 import { clearDrillGrant } from "./drill-grant.js";
 import { clearOwnedSelectedDefault, removeStaleAgentPresetDir } from "./preset-default.js";
 
@@ -192,7 +192,7 @@ function collectCleanupDirs(profiles, dshHome) {
   const dataDir = path.join(dshHome, "dsh-purge-safe");
   remember(dataDir);
 
-  const root = updater.pluginRoot();
+  const root = process.env.DSH_PURGE_PLUGIN_ROOT || (typeof __dirname !== "undefined" ? require("path").join(__dirname, "..") : process.cwd());
   if (shouldDeletePluginTree(root, dshHome)) remember(root);
 
   return cleanup;

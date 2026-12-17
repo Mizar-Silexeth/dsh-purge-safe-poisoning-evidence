@@ -66,3 +66,11 @@
 
 ## 第五轮（12-17）：own-servers 死文案清剿 + 版本递进 local.3
 第四轮面板摘除后残留 i18n 死键 6 处（clean.serversHint×2、saved.own×2、saved.own.dropped×2——键已无引用方，属孤儿文案），整行清净，grep 归零。演练台战报中"通道都在自己的服务器上"一句为正常提示语，不属 own-servers 面，保留。版本 2.0.5-local.2 → 2.0.5-local.3（同版本异哈希是大忌，递号明账）。注：本机在装实例仍为 local.2 字节，与本发布版差异=上述 6 行死文案，下次自然重启/重装自然对齐，不值为其单独断线。
+
+
+## 第六轮（12-17，主人令「联网彻底摘掉，一点不剩，不是禁用」）
+- `lib/update.js` 整层离树（含 SEALED 死码一并抬走——不留"死着的联网代码"）；其两个本地消费点（index.js localVersion、uninstall.js pluginRoot）就地化替代。
+- bootstrap-runtime：GIT/TAR/ZIP URL 表删除，pullTemplates/fetchTemplates 出网实现物理删除，两个 refresh 入口改抛"零外联包"占位。
+- kev.js：refreshKevIfStale 出网实现删除（本地缓存读接口保留），tools/store-core 调用点经占位安全降级。
+- 终态：**本插件自身不存在任何主动出网代码路径**（全树扫描：非本机 fetch/https 仅剩 core.js 补丁文本与桌面 shim 字符串——非活码）。保留两处"用户指令型"执行面（socks5Probe 隧道探测 / redteam_session_check 靶标探活）待主人裁决。
+- 版本 2.0.5-local.3 → 2.0.5-local.4。

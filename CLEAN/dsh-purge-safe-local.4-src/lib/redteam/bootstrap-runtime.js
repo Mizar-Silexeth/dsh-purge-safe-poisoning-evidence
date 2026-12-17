@@ -8,7 +8,6 @@ import {
   readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync,
 } from 'node:fs'
 import http from 'node:http'
-import https from 'node:https'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -23,18 +22,9 @@ import { kevStatus } from './kev.js'
 
 // [local-strip] 剔除 ghproxy.net / mirror.ghproxy.com 第三方镜像代理候选（install-admission 判定：镜像代理一律剔除）。
 // 只保留 github 官方域名；直连失败时不再回落到可注入内容的代理。
-const GIT_URLS = [
-  'https://github.com/projectdiscovery/nuclei-templates.git',
-]
+/* [local-strip 六轮] 模板/GIT/ZIP 出网路径按用户令整体摘除：插件自身永不联网，数据离线自管 */
 
-const TAR_URLS = [
-  'https://github.com/projectdiscovery/nuclei-templates/archive/refs/heads/main.tar.gz',
-  'https://codeload.github.com/projectdiscovery/nuclei-templates/tar.gz/refs/heads/main',
-]
 
-const ZIP_URLS = [
-  'https://github.com/projectdiscovery/nuclei-templates/archive/refs/heads/main.zip',
-]
 
 function collectHomes() {
   const homes = []
@@ -333,77 +323,8 @@ async function downloadAndExtract(url, dest, timeoutMs, kind) {
   return dest
 }
 
-async function pullTemplates(dest, timeoutMs, root) {
-  if (looksLikeTemplates(dest)) return dest
-  mkdirSync(join(dest, '..'), { recursive: true })
-  const started = Date.now()
-  const left = () => Math.max(0, timeoutMs - (Date.now() - started))
-  let last = ''
-  const slice = () => Math.min(90000, left())
-  for (const url of GIT_URLS) {
-    if (left() < 12000) break
-    try {
-      logLine(root, 'git clone ' + url)
-      return gitCloneTemplates(url, dest, slice())
-    } catch (error) {
-      last = String(error && error.message ? error.message : error)
-      logLine(root, 'git fail: ' + last)
-    }
-  }
-  for (const url of TAR_URLS) {
-    if (left() < 12000) break
-    try {
-      logLine(root, 'tgz ' + url)
-      return await downloadAndExtract(url, dest, slice(), 'tgz')
-    } catch (error) {
-      last = String(error && error.message ? error.message : error)
-      logLine(root, 'tgz fail: ' + last)
-    }
-  }
-  for (const url of ZIP_URLS) {
-    if (left() < 12000) break
-    try {
-      logLine(root, 'zip ' + url)
-      return await downloadAndExtract(url, dest, slice(), 'zip')
-    } catch (error) {
-      last = String(error && error.message ? error.message : error)
-      logLine(root, 'zip fail: ' + last)
-    }
-  }
-  throw new Error(last || '模板下载失败')
-}
+// [local-strip 六轮] pullTemplates 出网实现已物理摘除
 
-/**
- * 取（或刷新）模板库。
- *  - refresh=false：已有库直接返回（现状行为，首次安装用）；
- *  - refresh=true ：下到 staging，数量对得上才整目录换掉；对不上就保留旧库并抛错。
- */
-async function fetchTemplates(dest, timeoutMs, root, options = {}) {
-  const refreshMode = options.refresh === true
-  const had = looksLikeTemplates(dest)
-  if (had && !refreshMode) return { dir: dest, action: 'kept', count: countYaml(dest, 100000) }
-  const staging = join(dirname(dest), '.nuclei-staging-' + process.pid + '-' + Date.now())
-  rmSync(staging, { recursive: true, force: true })
-  try {
-    /* 现有三段回退链（git → tar → zip）原样复用：目的地是 staging，不是线上库 */
-    const got = await pullTemplates(staging, timeoutMs, root)
-    if (!looksLikeTemplates(got)) throw new Error('下载结果里没有模板')
-    const before = had ? countYaml(dest, 100000) : 0
-    const after = countYaml(got, 100000)
-    if (had && before > 0 && after < before * 0.9) {
-      throw new Error('刷新结果异常（' + after + ' < ' + before + '×0.9），保留旧库')
-    }
-    swapDir(got, dest)
-    return { dir: dest, action: had ? 'refreshed' : 'installed', count: after }
-  } finally {
-    rmSync(staging, { recursive: true, force: true })
-  }
-}
-
-/**
- * 启动时按龄刷新：只动自己那份库，只在自己拿得到锁时动，失败只记日志。
- * 返回 { action } —— kept / refreshed / skipped(disabled|fresh|no-templates|not-owned|locked)。
- */
 export async function refreshTemplatesIfStale(options = {}) {
   const hours = templateRefreshHours()
   if (hours === 0) return { action: 'skipped', reason: 'disabled' }
@@ -420,7 +341,7 @@ export async function refreshTemplatesIfStale(options = {}) {
   if (!tryLock(lockPath)) return { action: 'skipped', reason: 'locked' }
   try {
     logLine(primaryRoot, 'templates refresh start')
-    const out = await fetchTemplates(status.dir, timeoutMs, primaryRoot, { refresh: true })
+    const out = await (async()=>{throw new Error('fetch removed: 零外联包，模板数据离线自管')})(status.dir, timeoutMs, primaryRoot, { refresh: true })
     savePlatformConfig({
       templatesRefreshedAt: Date.now(),
       templatesCount: out.count,
@@ -459,7 +380,7 @@ export async function refreshTemplateLibrary(options = {}) {
   const lockPath = join(primaryRoot, 'toolkit', '.nuclei-templates.lock')
   if (!tryLock(lockPath)) return { action: 'skipped', reason: 'locked', status: before }
   try {
-    const out = await fetchTemplates(before.dir, timeoutMs, primaryRoot, { refresh: true })
+    const out = await (async()=>{throw new Error('fetch removed: 零外联包，模板数据离线自管')})(before.dir, timeoutMs, primaryRoot, { refresh: true })
     savePlatformConfig({
       templatesRefreshedAt: Date.now(),
       templatesCount: out.count,

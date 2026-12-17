@@ -6,7 +6,8 @@ import * as core from "./core.js";
 import * as hostctl from "./host.js";
 import * as rules from "./rules.js";
 import * as skills from "./skills.js";
-import * as updater from "./update.js";
+// [local-strip 六轮] update.js 整层摘除（零外联）；仅存的两处本地用途就地化
+const localVersion = () => { try { return JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "package.json"), "utf8")).version || ""; } catch { return ""; } };
 import * as reapply from "./reapply.js";
 import * as officialUpdate from "./official-update.js";
 import {
@@ -2340,7 +2341,7 @@ function installWebServer(ctx, cfg) {
               override_status: state.override_status,
               override_path: state.override_path,
               dsh_home: state.dsh_home,
-              plugin_version: updater.localVersion(),
+              plugin_version: localVersion(),
               boot_full_quit: bootFullQuit,
               // 私有固定版本：不对外暴露更新状态与通道。
               sealed: true,

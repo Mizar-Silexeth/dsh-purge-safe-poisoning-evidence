@@ -11,7 +11,6 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs'
 import http from 'node:http'
-import https from 'node:https'
 import { join } from 'node:path'
 
 const KEV_URLS = [
@@ -144,35 +143,9 @@ export function lookupKev(root, cves) {
  * 按龄拉取（默认 24h）。`force` 忽略新鲜度。
  * 返回 `{ action: 'refreshed'|'skipped'|'failed', reason?, count? }`，**从不抛错**。
  */
-export async function refreshKevIfStale(options = {}) {
-  if (!kevEnabled()) return { action: 'skipped', reason: 'disabled' }
-  const root = options.root
-  if (!root) return { action: 'skipped', reason: 'no-root' }
-  if (options.force !== true) {
-    const status = kevStatus(root)
-    if (status.available && status.stale !== true) {
-      return { action: 'skipped', reason: 'fresh', age_hours: status.age_hours }
-    }
-  }
-  const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 60000
-  let lastError = ''
-  for (const url of KEV_URLS) {
-    try {
-      const body = await fetchJson(url, timeoutMs)
-      const payload = slim(body)
-      if (payload.count === 0) throw new Error('返回里没有漏洞条目')
-      mkdirSync(join(root, 'kb'), { recursive: true })
-      writeFileSync(kevPath(root), JSON.stringify(payload), 'utf8')
-      memo.delete(root)
-      return { action: 'refreshed', count: payload.count }
-    } catch (error) {
-      lastError = String(error?.message ?? error)
-    }
-  }
-  return { action: 'failed', error: lastError || '公告拉取失败' }
-}
+// [local-strip 六轮] refreshKevIfStale 出网实现已物理摘除
+export async function refreshKevIfStale(_options = {}) { return { action: "removed", reason: "零外联包：公告数据请离线放置 kb/cve-kev.json" } }
 
-/** 测试用：清掉进程内缓存（换文件后不必等 mtime 变化）。 */
 export function resetKevMemo() {
   memo.clear()
 }
