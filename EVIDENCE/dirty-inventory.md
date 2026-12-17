@@ -14,12 +14,12 @@ ef41e23e00c56b1003b7cf57a2495231170c0691d766781f127769e312568204  asset-table.js
 - 三枚 tgz：上游原包 90ef9682f2eb…（两个时点副本）与一代半成品 cb1a75e823fa…、12-15 前身上游字节 53df4b4dd802…
 
 ## 对照：净包唯一合法血脉
-23669b92967bc89898befb072f9208da35983ad2328be2dbb5ebfe9e70c49c50  /Users/mac/.dsh/plugins/packages/dsh-purge-safe-2.0.5-local.2.tgz
+23669b92967bc89898befb072f9208da35983ad2328be2dbb5ebfe9e70c49c50  ~/.dsh/plugins/packages/dsh-purge-safe-2.0.5-local.2.tgz
 
 ## zh-hunt 档案位点（待登记后处置）
-/Users/mac/难以分类的杂务事宜等/破甲方案-2026-12/zh-hunt/dsh-purge-safe-小码酱-README.md:5
+本机审计存档
 f0990b572a8813327762fef60f11a5ca989f94b3441c4977fd22b683eb3475d8
 
 ## 补登记（洗版前原件，同为销毁对象）
-e666d6af14155164d3301dc03a8a062e9bd717ab1b6c7b13712dfcfdbb08ba82  /Users/mac/dsh-hardening/backups/purge-signature-localize-20261215-033911/anchor.js.orig
-9d5107d151c1feedcc79414f612f45ca16a23197429c22d5d90efa4e3b736002  /Users/mac/dsh-hardening/backups/purge-signature-localize-20261215-033911/prompt-inject.md.orig
+e666d6af14155164d3301dc03a8a062e9bd717ab1b6c7b13712dfcfdbb08ba82  ~/backups/purge-signature-localize-20261215-033911/anchor.js.orig
+9d5107d151c1feedcc79414f612f45ca16a23197429c22d5d90efa4e3b736002  ~/backups/purge-signature-localize-20261215-033911/prompt-inject.md.orig
