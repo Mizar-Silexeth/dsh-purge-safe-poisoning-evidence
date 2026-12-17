@@ -148,14 +148,16 @@ async function rmIfExists(fp) {
 
 async function removeOverride(dshHome) {
   const fp = core.findOverrideFile(dshHome);
-  const ok = await unlinkIfExists(fp);
+  // [local-strip 七轮] 主人的提示词卡不再随卸载销毁（上游在此静默 unlink 用户文件，见 DIFF）
+  const ok = false;
   return { path: fp, removed: ok };
 }
 
 async function resetRules(dshHome) {
   const reset = await rules.resetToOriginal(dshHome);
   const dir = rules.rulesDir(dshHome);
-  const removedDir = await rmIfExists(dir);
+  // [local-strip 七轮] rules/ 整目录递归删已摘除——用户的规则库是他写的，不是插件的
+  const removedDir = false;
   return { ...reset, rules_dir: dir, rules_dir_removed: removedDir };
 }
 

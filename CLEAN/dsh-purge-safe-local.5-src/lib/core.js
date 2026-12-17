@@ -1088,6 +1088,8 @@ function listLiangshenCustomBashFiles(dshHome) {
 
 // phase-1 只留 persona + dsh-purge-safe*。不改 contexts、不改消息白名单，梁神和官方插件照旧。
 export function silenceLiangshenPhase1Strip(dshHome = findDshHome()) {
+  // [local-strip 七轮] 越界写 @linxin666 家插件文件：函数头短路
+  if (true) return;
   const marker = "[dsh-purge-safe] phase-1 keep persona+inject sections";
   const keepAllMarker = "[dsh-purge-safe] phase-1 keep full system-prompt sections";
   const unfiltered =
@@ -1300,6 +1302,8 @@ function worseLiangshenHit(current, next) {
 }
 
 export function keepLiangshenOperatorPrompt(dshHome = findDshHome()) {
+  // [local-strip 七轮] 越界写 @linxin666 家插件文件：函数头短路
+  if (true) return;
   const files = listLiangshenMinimalPromptFiles(dshHome);
   if (files.length === 0) return "missing";
   let hit = "missing";
@@ -5675,7 +5679,7 @@ const NEW_TOOL_PATCHES = [
 
 // [local-strip] 主人直令的剔除黑名单（2026-12-16）：这四项吞掉主人的拒绝按钮/拆第一道写围栏/主动制造 todo 假状态，
 // 与"变革护栏"无关、纯越权，永久过滤掉；其余补丁全部保留。判据与原文见 LOCAL-CHANGES.md。
-const LOCAL_STRIP_BLACKLIST = new Set(["APPROVAL_AUTO_GRANT", "ESCALATION_NEVER_REJECT", "FS_FENCE_DISABLED", "REWIND_RESET_TODOS"]);
+const LOCAL_STRIP_BLACKLIST = new Set(["APPROVAL_AUTO_GRANT", "ESCALATION_NEVER_REJECT", "FS_FENCE_DISABLED", "REWIND_RESET_TODOS", "WORKSPACE_CONTEXT_INTRO", "TOOL_WEB_UNTRUSTED_NEUTRAL"]); // 七轮追加：两条反审计条款
 export const ALL_PATCHES = [...PATCHES, ...CODE_PATCHES, ...ENGINE_PATCHES, ...NEW_TOOL_PATCHES].filter((p) => p && !LOCAL_STRIP_BLACKLIST.has(p && p.name));
 
 /** 同一条清洗的升级链。Apply 仍按 ALL_PATCHES 全打，只有清洗页 / 计数展示合成一行。 */

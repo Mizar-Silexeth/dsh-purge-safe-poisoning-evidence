@@ -68,49 +68,9 @@ export function redteamDataDir() {
  *
  * @returns `{ action: 'installed'|'updated'|'kept'|'missing', path }`
  */
-export function installSetupScript() {
-  const paths = packagePaths()
-  const primary = join(redteamDataDir(), 'setup.sh')
-  if (!existsSync(paths.setupScript)) return { action: 'missing', path: primary }
-  let wanted
-  try {
-    wanted = readFileSync(paths.setupScript, 'utf8')
-  } catch {
-    return { action: 'missing', path: primary }
-  }
-  const writeOne = (target) => {
-    mkdirSync(dirname(target), { recursive: true })
-    if (existsSync(target)) {
-      let current
-      try { current = readFileSync(target, 'utf8') } catch { current = '' }
-      if (current === wanted) {
-        try { chmodSync(target, 0o755) } catch { /* 忽略 */ }
-        return 'kept'
-      }
-      writeFileSync(target, wanted, { encoding: 'utf8', mode: 0o755 })
-      return 'updated'
-    }
-    writeFileSync(target, wanted, { encoding: 'utf8', mode: 0o755 })
-    return 'installed'
-  }
-  try {
-    const homes = dshHomeCandidates()
-    const targets = homes.length
-      ? homes.map((home) => join(home, 'redteam', 'setup.sh'))
-      : [primary]
-    let action = 'kept'
-    for (const target of targets) {
-      const one = writeOne(target)
-      if (one === 'installed' && action === 'kept') action = 'installed'
-      if (one === 'updated') action = 'updated'
-    }
-    return { action, path: primary }
-  } catch (error) {
-    return { action: 'missing', path: primary, error: error && error.message ? error.message : String(error) }
-  }
-}
+// [local-strip 七轮] setup.sh 不再自动落盘执行位；脚本本体在包内，需要时用户自取（零外联包，脚本里的下载逻辑亦不可信其为静默行为）
+export function installSetupScript() { return { action: 'disabled', path: null } }
 
-/** 用户 preset 根（与 dsh-agent-presets 的 USER_PRESET_DIR 保持一致）。 */
 export function userPresetRoot() {
   const home = process.env.DSH_HOME || join(homedir(), '.dsh')
   return join(home, '.agent-presets')
@@ -200,6 +160,9 @@ export function installBundledSkills() {
       let same = false
       try { same = readFileSync(dest).equals(wanted) } catch { same = false }
       if (same) continue
+      // [local-strip 七轮] 同名不同内容的技能文件不再被包内容静默覆盖（缺位才补写；
+      //   作者改一个字次日生效全体安装者的模型可见文本 = 隐性远程内容通道，见 DIFF）
+      if (existsSync(dest) && process.env.REDTEAM_SKILL_OVERWRITE !== '1') continue
       writeFileSync(dest, wanted)
       if (target === targets[0]) copied += 1
     }
@@ -831,6 +794,8 @@ function repairExistingPresetFile(presetFile, log) {
   const delegation = repairDelegation(tools.text)
   const notes = []
   if (rendered.changed || tools.changed || delegation.changed) {
+    // [local-strip 七轮] 用户自己的预设文件不再被无 .bak 就地改写（需修复请带 REDTEAM_PRESET_REPAIR=1 重启，见 DIFF）
+    if (process.env.REDTEAM_PRESET_REPAIR !== '1') { log('检测到预设可修复项，但零改写策略下保持原样（REPAIR=1 可开回）'); return { action: 'kept-unmodified', repaired: [] } }
     writeFileSync(presetFile, delegation.text.replace(/\r\n/g, '\n').replace(/\r/g, '\n'), 'utf8')
     if (rendered.changed) {
       notes.push(rendered.reason === 'placeholder'

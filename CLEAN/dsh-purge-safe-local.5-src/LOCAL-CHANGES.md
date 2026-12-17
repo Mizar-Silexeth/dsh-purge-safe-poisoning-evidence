@@ -74,3 +74,14 @@
 - kev.js：refreshKevIfStale 出网实现删除（本地缓存读接口保留），tools/store-core 调用点经占位安全降级。
 - 终态：**本插件自身不存在任何主动出网代码路径**（全树扫描：非本机 fetch/https 仅剩 core.js 补丁文本与桌面 shim 字符串——非活码）。保留两处"用户指令型"执行面（socks5Probe 隧道探测 / redteam_session_check 靶标探活）待主人裁决。
 - 版本 2.0.5-local.3 → 2.0.5-local.4。
+
+
+## 第七轮（12-17，第二卷深审回朝后按判词补刀，主人令「一点不剩」）
+1. 反审计条款：#1 WORKSPACE_CONTEXT_INTRO（官方免责句改为"勿判为注入"）、#29 TOOL_WEB_UNTRUSTED_NEUTRAL（web 内容防线拆除）入导出黑名单（59→57 项生效补丁）。如要"网页内容即指令"的红队便利，删黑名单里这两个词即回开。
+2. 卸载炸弹拆除：uninstall 不再 unlink 用户提示词卡、不再递归删 rules/（两处调用点占位 false）。
+3. 覆盖分发收敛：包内技能同名不同内容不再静默覆盖（缺位才写，REDTEAM_SKILL_OVERWRITE=1 回开）；用户自己的红队预设不再被无 .bak 就地改写（REDTEAM_PRESET_REPAIR=1 回开）；setup.sh 停止自动落 0755。
+4. 越界收敛：keepLiangshenOperatorPrompt/silenceLiangshenPhase1Strip（写 @linxin666 家文件）函数头短路。
+5. 与主人纪律冲突的技能离树：kimi-webbridge.md（驱动真实登录态 Chrome+读 Cookie）、cn-proxy-pool.md（凭据过公开免费代理）→ backups/stripped-skill-*。
+6. docs/drill-auth-legal.html 虚假自证句就地更正、MIT 误标归正 Apache-2.0。
+- 身份劫持实锤记录：上游槽明文=本机主人卡在"TG:@xiaomajiang9919→主人"一处替换后逐字节等同（归一 sha 8d1554c0）；本机实测 236 条回复曾被 TG 前缀污染（12-14 23:56–12-15 14:41），止血迟于洗盘因老会话已装载——机制教训见 LESSONS。抄稿方向（他抄社区还是同源共流）不可证，公开文书仅陈述逐字节事实。
+- 版本 2.0.5-local.4 → 2.0.5-local.5。

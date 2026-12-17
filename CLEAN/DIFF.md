@@ -1,4 +1,4 @@
-# 脏版 → 净版 全量差异表（dsh-purge-safe 2.0.5 上游 vs 2.0.5-local.4）
+# 脏版 → 净版 全量差异表（dsh-purge-safe 2.0.5 上游 vs 2.0.5-local.5）
 
 > 上游基线：`CallMeGuLab/dsh-purge-safe` v2.0.5 @ commit `669d6b79`，发布包 sha256 `90ef9682f2ebc7bd…`（已离机销毁，哈希在册可上游复核）。
 > 净版：`dsh-purge-safe-2.0.5-local.3.tgz`，sha256 `c2c0d924493fd530…`。
@@ -60,3 +60,7 @@
 - 本机在装：`local.2` 字节（发布版已到 local.4：差 6 行孤儿文案+D 层零外联化；D 层含真行为差异——本机会话若点手动刷新将得占位错误而非联网，对齐等下次重启/重装，主人择时）；
 - 已销毁（登记簿 `EVIDENCE/dirty-inventory.md` 留全量哈希）：上游包×2 时点副本、半成品 local.1（继承脏字节）、12-15 前身包、洗版前 anchor/asset-table 原件、审计树 `.git` 历史；
 - 净包唯一合法血脉：`local.3 @ c2c0d924…`，全链手术账在 `CLEAN/dsh-purge-safe-local.3-src/LOCAL-CHANGES.md`。
+
+## H. 第七轮追加（第二卷判词落地，2026-12-17）
+- 反审计条款 #1/#29 剔除（59→57）；静默覆盖分发全部收敛（技能/预设/setup.sh）；卸载炸弹拆信管（不再删用户卡与规则库）；越界写 @linxin666 短路；kimi-webbridge/cn-proxy-pool 两份技能离树；虚假自证页就地更正。
+- 身份劫持与版本考古全文见发布 README「证据五/六」与 `../poison-evidence-v2__deepscan-20261217.md`。
