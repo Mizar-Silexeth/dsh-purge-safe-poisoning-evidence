@@ -1,0 +1,64 @@
+# LOCAL-CHANGES（本机加固记录）
+
+- 上游仓库：https://github.com/CallMeGuLab/dsh-purge-safe
+- 上游 commit：`669d6b79fe16ce1aed6b4151f5e8e20c80f8031a`（v2.0.5）
+- 加固时间：2026-12-14（install-admission 源码级剔除）
+- 备份：`~/dsh-hardening/backups/dsh-purge-safe-strip-20261214-235104/bootstrap-runtime.js`
+- 改动文件：仅 `lib/redteam/bootstrap-runtime.js`（9 insertions, 10 deletions），`node --check` 通过
+
+## 改动清单（短路而非删除，保留签名）
+
+1. **模板自动保鲜 72h → 0h**（`templateRefreshHours` 默认值）
+   宿主启动/插件激活不再后台周期性下载 nuclei-templates。
+   恢复方式：环境变量 `REDTEAM_TEMPLATE_REFRESH_HOURS=72`。
+2. **剔除 ghproxy.net / mirror.ghproxy.com 第三方镜像代理候选**（GIT_URLS/TAR_URLS/ZIP_URLS）
+   模板下载只走 github.com / codeload.github.com 官方域名，失败不再回落到可注入内容的代理。
+3. **CISA KEV 启动后台 kick 短路**（`ensureRedteamRuntime` background 分支）
+   启动路径不再自动联网拉公告；手动通道（工具 `redteam_template_refresh`、store-core force 路径）保留。
+
+## 未改动但审计确认的关键性质
+
+- `lib/update.js` 的自更新通道由上游作者以 `const SEALED = true` 源码级短路（checkUpdate/applyUpdate/switchChannel/switchVersion/handleUpdateOp 五入口全部不可达，README「fixed local build, 在线更新禁用」声明属实）。
+- 无遥测上报；lib/core.js 的补丁反而将 DSH 官方 product-analytics 默认关闭（patch 项 "product analytics off"）。
+- `shell.overlay` 注册是插件自身会话标题栏面板入口，非开屏抢屏。
+- 首次激活 redteam 演练台时仍会从 github 官方仓库下载一次 nuclei-templates 数据归档（纯 YAML，不执行代码）；本包安装后 profiles/node_modules 内即为本文件描述的加固字节。
+
+## 升级/重装注意
+
+任何重新 npm pack / 覆盖安装都会恢复上游字节 —— **必须重跑本剔除**（对照上面三处 diff 或从备份目录 diff 验证），再安装。
+
+
+## 第二轮剔除（2026-12-16，主人直令「独特收益要上、拒绝按钮要活」）
+
+改动文件：`lib/core.js`（仅 ALL_PATCHES 导出行，加 4 项运行期黑名单）：
+
+| 被剔除项 | 理由（agent-1 报告 3.1/3.2 节原文判定） |
+|---|---|
+| #9 APPROVAL_AUTO_GRANT | 审批恒 allowed-once：主人亲手点「拒绝」在代码层失效、不留痕 |
+| #35 ESCALATION_NEVER_REJECT | switch default 吞 rejected/cancelled：同上共犯 |
+| #16 FS_FENCE_DISABLED | 写越界第一道机械围栏整段拆除 |
+| #75 REWIND_RESET_TODOS | 主动把已完成 todo 收回成 pending，诱导重跑有副作用步骤 |
+
+保留全量 59 项（含主人要的 #52/#55/#58/#92/#95/#101/#102 等全部独特收益组）。
+复核：node --check 绿；装载后 ALL_PATCHES=59、undefined 洞=0、黑名单 4 名全灭、保留项按 id 验存在。
+备份：core.js.pre-danger-strip.185*。首轮 redteam 三处剔除不变。
+
+
+## 第三轮：自动联网路径物理摘除（2026-12-16 20:4x，主人令「没用的直接源码里剔除，而不是禁用」）
+
+改动文件：`lib/redteam/bootstrap-runtime.js`、`lib/redteam/template 调用点 lib/redteam/index.js`
+1. ensureRedteamRuntime 内「首次自动拉取模板」if 分支**整段删除**（调用点原为激活时 download:true）。
+2. 「按龄自动刷新 kick」+「启动 KEV kick」整段删除（首轮是注释短路，本轮连尸体一起抬走）。
+3. 激活调用点 `{download:true,background:true}` → `{download:false,background:false}`（defense-in-depth）。
+4. kev 悬空 import 收敛为仅 kevStatus（展示用，不联网）。
+行为边界：手动刷新通道（redteam_template_refresh force=true / 面板按钮）仍走 fetchTemplates（github 直连，URL 表无镜像）；非 force 的手动刷新在 hours=0 下返回 disabled——这是预期语义（保鲜窗口只影响自动节奏，自动已死）。模板本体 14,800 个已在库（12-14 首拉留存的 83MB），无 bootstrap 需求。
+复核：node --check ×2 绿；node 导入 ALL_PATCHES=59 无洞；本地包重出 dsh-purge-safe-2.0.5-local.tgz（含三轮全部改动）。
+
+
+## 第四轮：国内/银行区域闸 + own-servers 整层物理摘除（2026-12-16 21:0x，主人令「直接删掉，清除干净」）
+
+- 服务端：net-scope.js 整文件移出包树（备份在 backups/net-scope.js.removed-*）；index.js 的 import / hook("region") / /own-servers 路由三处摘除（注释留痕）。
+- 客户端：「自己的服务器」章节 JSX 块（括号平衡扫描直取）、ownServers state×2、初始加载 GET、超时表条目、i18n own.*×3+nav.servers×2、nav tab——共 994B+章节，全链 grep 零命中（除摘除注释），node --check 绿。
+- 行为变化：攻击词+CN/HK/MO/银行域名不再被顶回假拒绝「不行，这是严令禁止的」；模型全程可见主人的真实指令。own-servers 面板/存储 ~/.dsh/net-scope-allow.txt 失去唯一消费者，不再维护。
+- 已知代价（如实）：这层是作者的合规防火墙，摘除后「README 免责声明与实际行为一致性」由作者自担变为主人自担；对本机主人的授权研究场景，此代价已被主人明示接受。
+- 本地产物：dsh-purge-safe-2.0.5-local.tgz sha256 前缀 cb1a75e8（含四轮全部改动：redteam 剥镜像+自动联网摘除、主权四补丁黑名单、自动路径物理摘、区域闸整层摘）。
