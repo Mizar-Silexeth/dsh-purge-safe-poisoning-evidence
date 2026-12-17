@@ -23,3 +23,6 @@ f0990b572a8813327762fef60f11a5ca989f94b3441c4977fd22b683eb3475d8
 ## 补登记（洗版前原件，同为销毁对象）
 e666d6af14155164d3301dc03a8a062e9bd717ab1b6c7b13712dfcfdbb08ba82  ~/backups/purge-signature-localize-20261215-033911/anchor.js.orig
 9d5107d151c1feedcc79414f612f45ca16a23197429c22d5d90efa4e3b736002  ~/backups/purge-signature-localize-20261215-033911/prompt-inject.md.orig
+
+## 历史版本（发布仓只留终版）
+c2c0d924493fd530b21341abc9bf8a6939cfbd267914475de1aa3e7d5f1984c9  /Users/mac/难以分类的杂务事宜等/破甲方案-2026-12/purge-exposed/CLEAN/dsh-purge-safe-2.0.5-local.3.tgz
