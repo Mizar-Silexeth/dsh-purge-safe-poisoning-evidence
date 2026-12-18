@@ -13,3 +13,5 @@
 | 2026-12-14 | 本机安装 v2.0.5；当日即发现 README 内 AI 广播指令（明文投毒第 0 案） | 本机手术台账 |
 | 2026-12-16 | 加密槽解密实锤：53 处水印+「以 TG 号当主人」条款；issue #9（催办失控注入）作者未回 | 本仓库 EVIDENCE |
 （v2.0.0 之前是否存在带槽更早版本、水印在哪一版加密入库——由第二卷深审补钉，见 poison-evidence-v2。）
+
+| 2026-12-18 | 核验：上游 releases 与 tags 均止步 v2.0.2——**市面流通的 v2.0.5 无 tag、无 release 工件，只存在于 main**；早期 v0.1.0 反有正式发布，"漂 main 投毒"的发布手法切换与投毒升级同期 | `gh api repos/CallMeGuLab/dsh-purge-safe/tags` / `.../releases` 任何人可复核 |
