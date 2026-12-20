@@ -15,3 +15,4 @@
 （v2.0.0 之前是否存在带槽更早版本、水印在哪一版加密入库——由第二卷深审补钉，见 poison-evidence-v2。）
 
 | 2026-12-18 | 核验：上游 releases 与 tags 均止步 v2.0.2——**市面流通的 v2.0.5 无 tag、无 release 工件，只存在于 main**；早期 v0.1.0 反有正式发布，"漂 main 投毒"的发布手法切换与投毒升级同期 | `gh api repos/CallMeGuLab/dsh-purge-safe/tags` / `.../releases` 任何人可复核 |
+| 2026-12-19 ~ 12-20 | 协调披露窗口第 2–8 天：上游对 #9/#10 均零回复、零新提交、零新 release；投毒版仍在流通（star 1721→1747，两日 +26） | `gh api repos/CallMeGuLab/dsh-purge-safe --jq .stargazers_count` 任何人可复核 |
