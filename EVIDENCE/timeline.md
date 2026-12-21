@@ -16,3 +16,4 @@
 
 | 2026-12-18 | 核验：上游 releases 与 tags 均止步 v2.0.2——**市面流通的 v2.0.5 无 tag、无 release 工件，只存在于 main**；早期 v0.1.0 反有正式发布，"漂 main 投毒"的发布手法切换与投毒升级同期 | `gh api repos/CallMeGuLab/dsh-purge-safe/tags` / `.../releases` 任何人可复核 |
 | 2026-12-19 ~ 12-20 | 协调披露窗口第 2–8 天：上游对 #9/#10 均零回复、零新提交、零新 release；投毒版仍在流通（star 1721→1747，两日 +26） | `gh api repos/CallMeGuLab/dsh-purge-safe --jq .stargazers_count` 任何人可复核 |
+| 2026-12-21（窗口第4天） | 舆情面三项新证：① 全 GitHub 搜索 `xiaomajiang9919` 公开提及仅 1 处=本方在上游 #10 的通报（判决书尚未扩散，无第三方引用）；② 上游**全部** issue 的作者侧回复数为零（#8 两条回复分别来自报障者自己复制原文与第三方 secret962「powershell没法直接运行」——后者是第二位 Windows 用户在 `install-local.mjs` 同一安装脚本上绊倒，与第二卷面5记录互为印证）；③ 作者账号公开事件流最后一条=12-01 09:02 push，此后 20 天无任何公开活动 | `gh api "search/issues?q=%22xiaomajiang9919%22"`、`gh api repos/CallMeGuLab/dsh-purge-safe/issues/8/comments`、`gh api users/CallMeGuLab/events/public` 三链均可复核 |
